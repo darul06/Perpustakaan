@@ -8,24 +8,20 @@ use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\LoanController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
-|
-*/
+use App\Http\Controllers\AuthController;
 
-// API Resource Routes
-Route::apiResource('members', MemberController::class);
-Route::apiResource('authors', AuthorController::class);
-Route::apiResource('publishers', PublisherController::class);
-Route::apiResource('books', BookController::class);
-Route::apiResource('loans', LoanController::class);
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/logout', [AuthController::class, 'logout']);
 
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::apiResource('members', MemberController::class);
+    Route::apiResource('authors', AuthorController::class);
+    Route::apiResource('publishers', PublisherController::class);
+    Route::apiResource('books', BookController::class);
+    Route::apiResource('loans', LoanController::class);
+});
 // Health check endpoint
 Route::get('/health', function () {
     return response()->json([
